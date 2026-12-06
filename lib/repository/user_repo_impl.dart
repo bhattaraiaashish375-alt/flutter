@@ -8,39 +8,49 @@ class UserRepoImpl implements UserRepo {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
   @override
-  addUser() {
-    // TODO: implement addUser
-    throw UnimplementedError();
+  Future<void> addUser(String id, UserModel model) async {
+    return await firestore
+        .collection("users")
+        .doc(id)
+        .set(model.toMap());
   }
 
   @override
-  Future<void> deleteUser(String id) {
-    // TODO: implement deleteUser
-    throw UnimplementedError();
+  Future<void> deleteUser(String id) async {
+    return await firestore
+        .collection("users")
+        .doc(id)
+        .delete();
   }
 
   @override
-  Future<void> editProfile(String id, UserModel model) {
-    // TODO: implement editProfile
-    throw UnimplementedError();
+  Future<void> editProfile(String id, UserModel model) async {
+    return await firestore
+        .collection("users")
+        .doc(id)
+        .update(model.toMap());
   }
 
   @override
-  Future<void> forgetPassword(String email) {
-    // TODO: implement forgetPassword
-    throw UnimplementedError();
+  Future<void> forgetPassword(String email) async {
+    await auth.sendPasswordResetEmail(email: email);
   }
 
   @override
-  Future<List<UserModel>> getAllUser() {
-    // TODO: implement getAllUser
-    throw UnimplementedError();
+  Future<List<UserModel>> getAllUser() async {
+    final snapshot = await firestore.collection("users").get();
+    return snapshot.docs
+        .map((doc) => UserModel.fromMap(doc.data()))
+        .toList();
   }
 
   @override
-  Future<UserModel> getUserById(String id) {
-    // TODO: implement getUserById
-    throw UnimplementedError();
+  Future<UserModel> getUserById(String id) async {
+    final doc = await firestore.collection("users").doc(id).get();
+    if (!doc.exists || doc.data() == null) {
+      throw Exception("User not found");
+    }
+    return UserModel.fromMap(doc.data()!);
   }
 
   @override
@@ -50,16 +60,15 @@ class UserRepoImpl implements UserRepo {
       password: password,
     );
     final userId = user.user?.uid;
-    if(userId == null){
+    if (userId == null) {
       throw Exception("Invalid login");
     }
     return userId;
   }
 
   @override
-  Future<void> logout() {
-    // TODO: implement logout
-    throw UnimplementedError();
+  Future<void> logout() async {
+    await auth.signOut();
   }
 
   @override
@@ -69,7 +78,7 @@ class UserRepoImpl implements UserRepo {
       password: password,
     );
     final userId = user.user?.uid;
-    if(userId == null){
+    if (userId == null) {
       throw Exception("unable to register");
     }
     return userId;
